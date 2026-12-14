@@ -10,7 +10,7 @@ import {
 } from '@noble/curves/abstract/hash-to-curve'
 
 import type { Scalar } from '../groupTypes.js'
-import { checkSize, compat, errDeserialization } from '../util.js'
+import { compat, errDeserialization } from '../util.js'
 
 import type { PrimeField } from './types.js'
 import type { GroupNb } from './group.js'
@@ -67,9 +67,10 @@ export class ScalarNb implements Scalar {
     }
 
     static deserialize(g: GroupNb, bytes: Uint8Array): ScalarNb {
-        checkSize(bytes, ScalarNb, g)
-        const array = bytes.subarray(0, g.params.scalar.size)
-        const k = g.bytesToNumber(array)
+        if (bytes.length !== ScalarNb.size(g)) {
+            throw errDeserialization(ScalarNb)
+        }
+        const k = g.bytesToNumber(bytes)
         if (k >= g.params.scalar.field.ORDER) {
             throw errDeserialization(ScalarNb)
         }

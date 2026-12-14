@@ -3,7 +3,7 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import { checkSize, compat, errDeserialization, joinAll, xor } from './util.js'
+import { compat, errDeserialization, joinAll, xor } from './util.js'
 
 import sjcl from './sjcl/index.js'
 import {
@@ -154,8 +154,10 @@ class ScalarSj implements Scalar {
     }
 
     static deserialize(g: GroupSj, bytes: Uint8Array): ScalarSj {
-        checkSize(bytes, ScalarSj, g)
-        const array = Array.from(bytes.subarray(0, g.size))
+        if (bytes.length !== ScalarSj.size(g)) {
+            throw errDeserialization(ScalarSj)
+        }
+        const array = Array.from(bytes)
         const k = sjcl.bn.fromBits(sjcl.codec.bytes.toBits(array))
         k.normalize()
         if (k.greaterEquals(getCurve(g.id).r)) {
