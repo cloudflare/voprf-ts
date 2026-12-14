@@ -98,6 +98,12 @@ describeCryptoTests(({ provider, supportedSuites }) => {
                 expect(serdeClass(EvaluationRequest, evalReq, id, provider)).toBe(true)
                 expect(serdeClass(Evaluation, evaluation, id, provider)).toBe(true)
             })
+
+            it(`rejects-identity-${id}`, async () => {
+                const identity = Oprf.getGroup(id, provider).identity()
+                const evalReq = new EvaluationRequest([identity])
+                await expect(server.blindEvaluate(evalReq)).rejects.toThrow('InvalidInputError')
+            })
         })
     })
 })
