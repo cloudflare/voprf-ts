@@ -34,5 +34,11 @@ describeCryptoTests(({ provider, supportedGroups }) => {
             const z = gg.newScalar()
             expect(serdesEquals(gg.scalarDes, z)).toBe(true)
         })
+
+        it('desScalarRejectsWrongLength', async () => {
+            const bytes = (await gg.randomScalar()).serialize()
+            expect(() => gg.desScalar(bytes.subarray(1))).toThrow()
+            expect(() => gg.desScalar(new Uint8Array([...bytes, 0]))).toThrow()
+        })
     })
 })
