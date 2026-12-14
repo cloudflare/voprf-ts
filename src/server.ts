@@ -21,6 +21,11 @@ class baseServer extends Oprf {
     }
 
     protected doBlindEvaluation(blinded: Elt, key: Uint8Array): Promise<Elt> {
+        // RFC 9497 Section 3.3: elements received from the client must not
+        // be the group identity.
+        if (blinded.isIdentity()) {
+            return Promise.reject(new Error('InvalidInputError'))
+        }
         return this.supportsWebCryptoOPRF
             ? this.blindEvaluateWebCrypto(blinded, key)
             : Promise.resolve(this.blindEvaluateGroup(blinded, key))
