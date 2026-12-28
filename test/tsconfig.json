@@ -2,7 +2,8 @@
     "extends": "../tsconfig.json",
     "include": [".", "testdata/*.json"],
     "compilerOptions": {
-        "resolveJsonModule": true
+        "resolveJsonModule": true,
+        "types": ["node", "vite-plus/test/globals"]
     },
     "references": [
         {

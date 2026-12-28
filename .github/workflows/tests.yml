@@ -35,6 +35,9 @@ jobs:
       - name: Check lint
         run: npm run lint
 
+      - name: Check format
+        run: npm run format:check
+
       - name: Check build
         run: npm run build
 
