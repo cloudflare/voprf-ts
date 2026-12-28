@@ -156,10 +156,14 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                     const output = await client.finalize(finData, ev, info)
                     expect(toHexListUint8Array(output)).toEqual(vi.Output)
 
-                    const serverCheckOutput = zip(input, output).every(
-                        async (inout) => await server.verifyFinalize(inout[0], inout[1], info)
+                    const serverCheckOutput = await Promise.all(
+                        zip(input, output).map((inout) =>
+                            server.verifyFinalize(inout[0], inout[1], info)
+                        )
                     )
-                    expect(serverCheckOutput).toBe(true)
+                    serverCheckOutput.forEach((x) => {
+                        expect(x).toBe(true)
+                    })
                 })
             })
         })
