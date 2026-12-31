@@ -1,12 +1,18 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus'
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite-plus'
 import type { PackUserConfig } from 'vite-plus/pack'
 
-// `vp pack` drops the comments at the top of the source files.
-const LICENSE_HEADER = `// Copyright (c) 2021 Cloudflare, Inc. and contributors.
-// Copyright (c) 2021 Cloudflare, Inc.
-// Licensed under the BSD-3-Clause license found in the LICENSE file or
-// at https://opensource.org/licenses/BSD-3-Clause`
+// `vp pack` drops the comments of the source files. This puts each license header back.
+const licenseHeader = ({ fileName }: { fileName: string }) => {
+    const source = `src/${fileName.replace(/\.js$/, '.ts')}`
+    if (!existsSync(source)) return undefined
+    return {
+        js: /^(?:\/\/ (?:Copyright|Licensed|at) .*\n)+/
+            .exec(readFileSync(source, 'utf8'))?.[0]
+            .trim()
+    }
+}
 
 // These tasks use the published JavaScript, so they need a build first.
 const afterBuild = (...command: string[]) => ({ command, dependsOn: ['build:lib'], cache: false })
@@ -63,7 +69,7 @@ export default defineConfig({
             // The generated sjcl file is published as it is, or only converted to CommonJS below.
             deps: { neverBundle: [/\/sjcl\/index\.js$/] },
             copy: format === 'esm' ? [{ from: 'src/sjcl/index.js', to: 'lib/esm/src/sjcl' }] : [],
-            banner: { js: LICENSE_HEADER }
+            banner: licenseHeader
         })),
         {
             name: 'cjs-sjcl',
