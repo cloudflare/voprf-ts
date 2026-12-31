@@ -22,6 +22,7 @@ async function bench(provider: CryptoProvider) {
     await benchGroup(provider, bs)
 
     return new Promise<unknown>((resolve, reject) => {
+        /* oxlint-disable typescript/no-base-to-string -- the target is a Benchmark, which has its own toString. */
         bs.on('cycle', (ev: Benchmark.Event) => {
             console.log(`${provider.id}/${String(ev.target)}`)
         })
@@ -30,6 +31,7 @@ async function bench(provider: CryptoProvider) {
             reject(new Error(`error: ${String(event.target)}`))
         })
         bs.on('complete', resolve)
+        /* oxlint-enable typescript/no-base-to-string */
 
         bs.run({ async: false })
     })

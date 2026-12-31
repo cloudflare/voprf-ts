@@ -55,6 +55,8 @@
         "@types/node": "22.20.8",
         "@vitest/coverage-istanbul": "5.1.2",
         "benchmark": "2.1.4",
+        "eslint": "9.9.1",
+        "eslint-plugin-jest": "28.8.1",
         "eslint-plugin-security": "3.0.1",
         "sjcl": "1.0.9",
         "typescript": "5.5.4",

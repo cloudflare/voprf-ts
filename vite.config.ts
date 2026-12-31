@@ -37,7 +37,12 @@ export default defineConfig({
     },
     lint: {
         extends: [cloudflare],
-        jsPlugins: ['eslint-plugin-security'],
+        jsPlugins: [
+            'eslint-plugin-security',
+            // The built-in Jest and Vitest rules skip test helpers that are not named `*.test.ts`.
+            { name: 'jest-js', specifier: 'eslint-plugin-jest' }
+        ],
+        settings: { jest: { version: 29, globalPackage: 'vitest' } },
         env: cloudflare.env,
         ignorePatterns: [
             ...cloudflare.ignorePatterns,
@@ -81,6 +86,25 @@ export default defineConfig({
                 }
             ],
             'eslint/no-useless-constructor': 'error',
+            'jest-js/expect-expect': 'error',
+            'jest-js/no-alias-methods': 'error',
+            'jest-js/no-commented-out-tests': 'error',
+            'jest-js/no-conditional-expect': 'error',
+            'jest-js/no-deprecated-functions': 'error',
+            'jest-js/no-disabled-tests': 'warn',
+            'jest-js/no-done-callback': 'error',
+            'jest-js/no-export': 'error',
+            'jest-js/no-focused-tests': 'error',
+            'jest-js/no-identical-title': 'error',
+            'jest-js/no-interpolation-in-snapshots': 'error',
+            'jest-js/no-jasmine-globals': 'error',
+            'jest-js/no-mocks-import': 'error',
+            'jest-js/no-standalone-expect': 'error',
+            'jest-js/no-test-prefixes': 'error',
+            'jest-js/valid-describe-callback': 'error',
+            'jest-js/valid-expect': 'error',
+            'jest-js/valid-expect-in-promise': 'error',
+            'jest-js/valid-title': 'error',
             'security/detect-bidi-characters': 'warn',
             'security/detect-buffer-noassert': 'warn',
             'security/detect-child-process': 'warn',
@@ -133,31 +157,16 @@ export default defineConfig({
                 }
             ],
             'typescript/unified-signatures': 'error',
-            'vitest/expect-expect': 'error',
-            'vitest/no-alias-methods': 'error',
-            'vitest/no-commented-out-tests': 'error',
-            'vitest/no-conditional-expect': 'error',
-            'vitest/no-disabled-tests': 'warn',
-            'vitest/no-focused-tests': 'error',
-            'vitest/no-identical-title': 'error',
             'vitest/no-import-node-test': 'error',
-            'vitest/no-interpolation-in-snapshots': 'error',
-            'vitest/no-mocks-import': 'error',
-            'vitest/no-standalone-expect': 'error',
-            'vitest/no-test-prefixes': 'error',
             'vitest/no-unneeded-async-expect-function': 'error',
             'vitest/prefer-called-exactly-once-with': 'error',
-            'vitest/require-local-test-context-for-concurrent-snapshots': 'error',
-            'vitest/valid-describe-callback': 'error',
-            'vitest/valid-expect': 'error',
-            'vitest/valid-expect-in-promise': 'error',
-            'vitest/valid-title': 'error'
+            'vitest/require-local-test-context-for-concurrent-snapshots': 'error'
         },
         overrides: [
             {
-                // `export type *` in the published declarations would need TypeScript 5 or later.
-                files: ['src/index.ts', 'src/facade/index.ts'],
-                rules: { 'typescript/consistent-type-exports': 'off' }
+                // The preset turns this off for TypeScript, but this project already enforced it there.
+                files: ['**/*.ts'],
+                rules: { 'eslint/no-class-assign': 'error' }
             },
             {
                 // Two `==` comparisons of mode numbers are left as they are.
@@ -165,12 +174,9 @@ export default defineConfig({
                 rules: { 'eslint/eqeqeq': 'off' }
             },
             {
-                // Benchmarks take any function, and `@types/benchmark` does not declare `toString`.
+                // The benchmarks await calls and ignore their results.
                 files: ['bench/**'],
-                rules: {
-                    'typescript/no-base-to-string': 'off',
-                    'typescript/no-unsafe-call': 'off'
-                }
+                rules: { 'quality/no-unknown-returns': 'off' }
             },
             {
                 // The preset relaxes these in tests, but this project already enforced them there.
