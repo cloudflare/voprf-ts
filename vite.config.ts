@@ -1,7 +1,45 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus'
 import { defineConfig } from 'vite-plus'
 
+// These tasks use the published JavaScript, so they need a build first.
+const afterBuild = (...command: string[]) => ({ command, dependsOn: ['build:lib'], cache: false })
+
 export default defineConfig({
+    // The npm scripts call these tasks.
+    run: {
+        tasks: {
+            // `--force` writes every file, otherwise the cache only keeps the files that changed.
+            'build:lib': 'tsc -b --force . tsconfig.cjs.json',
+            'compile:others': afterBuild('tsc -p bench', 'tsc -p examples'),
+            'compile:test-esm': afterBuild('tsc -p mockCrypto', 'tsc -p test'),
+            'compile:test-cjs': afterBuild(
+                'tsc -p mockCrypto/tsconfig.cjs.json',
+                'tsc -p test/tsconfig.cjs.json'
+            ),
+            'run:test-esm': {
+                command: 'vp test run --project esm --coverage',
+                dependsOn: ['compile:test-esm'],
+                cache: false
+            },
+            'run:test-cjs': {
+                command: 'vp test run --project cjs',
+                dependsOn: ['compile:test-cjs'],
+                cache: false
+            },
+            'run:examples': afterBuild(
+                'tsc -p examples',
+                'node --experimental-vm-modules ./lib/esm/examples/index.js'
+            ),
+            'run:examples-facade': afterBuild(
+                'tsc -p examples',
+                'node --experimental-vm-modules ./lib/esm/examples/facade/index.js'
+            ),
+            'run:bench': afterBuild(
+                'tsc -p bench',
+                'node --experimental-vm-modules ./lib/esm/bench/index.js'
+            )
+        }
+    },
     test: {
         globals: true,
         projects: ['esm', 'cjs'].map((name) => ({
