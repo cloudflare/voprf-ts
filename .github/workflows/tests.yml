@@ -32,11 +32,8 @@ jobs:
       - name: Modify buildSettings.ts for testing
         run: sed -i "s/CRYPTO_PROVIDER_ARG_REQUIRED = false/CRYPTO_PROVIDER_ARG_REQUIRED = ${{ matrix.crypto_arg_required }}/g" src/buildSettings.ts
 
-      - name: Check lint
-        run: npm run lint
-
-      - name: Check format
-        run: npm run format:check
+      - name: Check format and lint
+        run: npm run check
 
       - name: Check build
         run: npm run build

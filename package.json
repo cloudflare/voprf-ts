@@ -74,10 +74,11 @@
         "test:build": "tsc -b test test/tsconfig.cjs.json",
         "examples": "tsc -b examples && node --experimental-vm-modules ./lib/esm/examples/index.js",
         "examples:facade": "tsc -b examples && node --experimental-vm-modules ./lib/esm/examples/facade/index.js",
+        "check": "vp check",
+        "check:fix": "vp check --fix",
         "lint": "vp lint",
         "bench": "tsc -b bench && node --experimental-vm-modules ./lib/esm/bench/index.js",
-        "format": "vp fmt",
-        "format:check": "vp fmt --check"
+        "format": "vp fmt"
     },
     "optionalDependencies": {
         "@noble/curves": "1.5.0",

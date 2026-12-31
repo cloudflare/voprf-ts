@@ -37,13 +37,14 @@ export default defineConfig({
     },
     lint: {
         extends: [cloudflare],
+        env: cloudflare.env,
         jsPlugins: [
+            { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
             'eslint-plugin-security',
             // The built-in Jest and Vitest rules skip test helpers that are not named `*.test.ts`.
             { name: 'jest-js', specifier: 'eslint-plugin-jest' }
         ],
         settings: { jest: { version: 29, globalPackage: 'vitest' } },
-        env: cloudflare.env,
         ignorePatterns: [
             ...cloudflare.ignorePatterns,
             'coverage/**',
@@ -54,6 +55,8 @@ export default defineConfig({
         // Types are checked by `tsc -b`, with the TypeScript version of this project.
         options: { typeAware: true, typeCheck: false },
         rules: {
+            'vite-plus/prefer-vite-plus-imports': 'error',
+
             // Style only.
             'eslint/curly': 'off',
             'eslint/object-shorthand': 'off',
