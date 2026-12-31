@@ -170,7 +170,7 @@ export class Evaluation {
     ) {}
 
     serialize(): Uint8Array {
-        let proofBytes = new Uint8Array()
+        let proofBytes: Uint8Array = new Uint8Array()
         if (this.proof && (this.mode == Oprf.Mode.VOPRF || this.mode == Oprf.Mode.POPRF)) {
             proofBytes = this.proof.serialize()
         }

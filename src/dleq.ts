@@ -82,7 +82,7 @@ function challenge(
     params: DLEQParams,
     points: [Elt, Elt, Elt, Elt, Elt]
 ): Promise<Scalar> {
-    let h2Input = new Uint8Array()
+    let h2Input: Uint8Array = new Uint8Array()
     for (const p of points) {
         const P = p.serialize()
         h2Input = joinAll([h2Input, ...toU16LenPrefix(P)])

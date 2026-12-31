@@ -29,7 +29,7 @@ class baseServer extends Oprf {
     private async blindEvaluateWebCrypto(blinded: Elt, key: Uint8Array): Promise<Elt> {
         const crKey = await crypto.subtle.importKey(
             'raw',
-            key,
+            key as BufferSource,
             {
                 name: 'OPRF',
                 namedCurve: this.group.id
@@ -39,7 +39,9 @@ class baseServer extends Oprf {
         )
         // webcrypto accepts only compressed points.
         const compressed = blinded.serialize(true)
-        const evalBytes = new Uint8Array(await crypto.subtle.sign('OPRF', crKey, compressed))
+        const evalBytes = new Uint8Array(
+            await crypto.subtle.sign('OPRF', crKey, compressed as BufferSource)
+        )
         return this.group.desElt(evalBytes)
     }
 
@@ -58,7 +60,10 @@ class baseServer extends Oprf {
         return [t, tInv]
     }
 
-    protected async doEvaluate(input: Uint8Array, info = new Uint8Array(0)): Promise<Uint8Array> {
+    protected async doEvaluate(
+        input: Uint8Array,
+        info: Uint8Array = new Uint8Array(0)
+    ): Promise<Uint8Array> {
         let secret = this.privateKey
         if (this.mode === Oprf.Mode.POPRF) {
             const [, evalSecret] = await this.secretFromInfo(info)
@@ -128,7 +133,10 @@ export class POPRFServer extends baseServer {
         super(Oprf.Mode.POPRF, suite, privateKey, ...arg)
     }
 
-    async blindEvaluate(req: EvaluationRequest, info = new Uint8Array(0)): Promise<Evaluation> {
+    async blindEvaluate(
+        req: EvaluationRequest,
+        info: Uint8Array = new Uint8Array(0)
+    ): Promise<Evaluation> {
         const [keyProof, evalSecret] = await this.secretFromInfo(info)
         const secret = evalSecret.serialize()
         const evalList = await Promise.all(
@@ -143,14 +151,14 @@ export class POPRFServer extends baseServer {
         return new Evaluation(this.mode, evalList, proof)
     }
 
-    async evaluate(input: Uint8Array, info = new Uint8Array(0)): Promise<Uint8Array> {
+    async evaluate(input: Uint8Array, info: Uint8Array = new Uint8Array(0)): Promise<Uint8Array> {
         return this.doEvaluate(input, info)
     }
 
     async verifyFinalize(
         input: Uint8Array,
         output: Uint8Array,
-        info = new Uint8Array(0)
+        info: Uint8Array = new Uint8Array(0)
     ): Promise<boolean> {
         return ctEqual(output, await this.doEvaluate(input, info))
     }
