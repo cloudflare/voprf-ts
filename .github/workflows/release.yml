@@ -21,17 +21,17 @@ jobs:
                   fetch-depth: 0
 
             - name: Use Node.js v24
-              uses: actions/setup-node@v4
+              uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
               with:
                   node-version: 24
                   registry-url: 'https://registry.npmjs.org'
-                  cache: 'npm'
+                  run-install: false
 
             - name: Install NPM dependencies
-              run: npm ci
+              run: vp install --frozen-lockfile
 
             - name: Check build
-              run: npm run build
+              run: vp run build:lib
 
             - name: Publish to npmjs
               run: npm publish --access public

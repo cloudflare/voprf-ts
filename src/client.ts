@@ -39,7 +39,7 @@ class baseClient extends Oprf {
     async doFinalize(
         finData: FinalizeData,
         evaluation: Evaluation,
-        info = new Uint8Array(0)
+        info: Uint8Array = new Uint8Array(0)
     ): Promise<Uint8Array[]> {
         const n = finData.inputs.length
         if (finData.blinds.length !== n || evaluation.evaluated.length !== n) {
@@ -125,7 +125,7 @@ export class POPRFClient extends baseClient {
     async finalize(
         finData: FinalizeData,
         evaluation: Evaluation,
-        info = new Uint8Array(0)
+        info: Uint8Array = new Uint8Array(0)
     ): Promise<Array<Uint8Array>> {
         if (!evaluation.proof) {
             throw new Error('no proof provided')

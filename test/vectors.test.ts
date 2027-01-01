@@ -21,7 +21,6 @@ import { describeCryptoTests } from './describeCryptoTests.js'
 
 // Test vectors taken from reference implementation at https://github.com/cfrg/draft-irtf-cfrg-voprf
 import allVectors from './testdata/allVectors_v20.json'
-import { jest } from '@jest/globals'
 import { expectToBeDefined } from './util.js'
 
 function fromHex(x: string): Uint8Array {
@@ -114,7 +113,7 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                 expect(toHex(skSm)).toBe(testVector.skSm)
             })
 
-            describe.each(testVector.vectors)('vec$#', (vi: SingleVector) => {
+            describe.each(testVector.vectors)('vec%#', (vi: SingleVector) => {
                 it('protocol', async () => {
                     const group = provider.Group.get(suiteParams[1])
 
@@ -123,7 +122,7 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                     const scList = fromHexList(vi.Blind)
                     expect(scList.length).toBe(vi.Batch)
 
-                    const rB = jest.spyOn(client, 'randomBlinder')
+                    const rB = vitest.spyOn(client, 'randomBlinder')
                     for (const sc of scList) {
                         rB.mockResolvedValueOnce(group.desScalar(sc))
                     }
@@ -131,9 +130,9 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                     // Creates a mock for DLEQProver.randomScalar method to
                     // inject the random value used to generate a DLEQProof.
                     if (vi.Proof) {
-                        jest.spyOn(server['prover'], 'randomScalar').mockResolvedValueOnce(
-                            group.desScalar(fromHex(vi.Proof.r))
-                        )
+                        vitest
+                            .spyOn(server['prover'], 'randomScalar')
+                            .mockResolvedValueOnce(group.desScalar(fromHex(vi.Proof.r)))
                     }
 
                     let info: Uint8Array | undefined = undefined
@@ -156,10 +155,14 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                     const output = await client.finalize(finData, ev, info)
                     expect(toHexListUint8Array(output)).toEqual(vi.Output)
 
-                    const serverCheckOutput = zip(input, output).every(
-                        async (inout) => await server.verifyFinalize(inout[0], inout[1], info)
+                    const serverCheckOutput = await Promise.all(
+                        zip(input, output).map((inout) =>
+                            server.verifyFinalize(inout[0], inout[1], info)
+                        )
                     )
-                    expect(serverCheckOutput).toBe(true)
+                    serverCheckOutput.forEach((x) => {
+                        expect(x).toBe(true)
+                    })
                 })
             })
         })

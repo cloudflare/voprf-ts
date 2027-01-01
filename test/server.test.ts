@@ -3,8 +3,6 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import { jest } from '@jest/globals'
-
 import type { GroupID } from '../src/index.js'
 import { OPRFClient, OPRFServer, randomPrivateKey } from '../src/index.js'
 import { describeCryptoTests } from './describeCryptoTests.js'
@@ -50,8 +48,8 @@ describeCryptoTests(({ provider, supportedSuites }) => {
 
     describe.each(supportedSuites)('supportsWebCrypto', (id) => {
         beforeAll(() => {
-            jest.spyOn(crypto.subtle, 'importKey').mockImplementation(mockImportKey)
-            jest.spyOn(crypto.subtle, 'sign').mockImplementation(mockSign)
+            vi.spyOn(crypto.subtle, 'importKey').mockImplementation(mockImportKey)
+            vi.spyOn(crypto.subtle, 'sign').mockImplementation(mockSign)
         })
 
         it(`id-${id}`, async () => {
@@ -68,8 +66,6 @@ describeCryptoTests(({ provider, supportedSuites }) => {
             server.supportsWebCryptoOPRF = true
             const ev1 = await server.blindEvaluate(reqEval)
 
-            // bigint can't be serialized by jest-worker
-            // see: https://github.com/jestjs/jest/issues/11617
             expect(ev0.isEqual(ev1)).toBe(true)
         })
     })

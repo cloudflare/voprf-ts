@@ -2,7 +2,10 @@
     "extends": "../tsconfig.cjs.json",
     "include": [".", "testdata/*.json"],
     "compilerOptions": {
-        "resolveJsonModule": true
+        "module": "Node16",
+        "moduleResolution": "Node16",
+        "resolveJsonModule": true,
+        "types": ["node", "vite-plus/test/globals"]
     },
     "references": [
         {

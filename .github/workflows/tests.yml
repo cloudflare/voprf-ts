@@ -21,35 +21,38 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Use Node.js v${{ matrix.node }}
-        uses: actions/setup-node@v4
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: ${{ matrix.node }}
-          cache: 'npm'
+          run-install: false
+          cache: true
 
       - name: Install NPM dependencies
-        run: npm ci
+        run: vp install --frozen-lockfile
 
       - name: Modify buildSettings.ts for testing
         run: sed -i "s/CRYPTO_PROVIDER_ARG_REQUIRED = false/CRYPTO_PROVIDER_ARG_REQUIRED = ${{ matrix.crypto_arg_required }}/g" src/buildSettings.ts
 
-      - name: Check lint
-        run: npm run lint
+      - name: Check format and lint
+        run: vp check
 
       - name: Check build
-        run: npm run build
+        run: vp run build:lib
 
       - name: Check build others
         if: matrix.crypto_arg_required == false
-        run: npm run build:others
+        run: vp run compile:others
 
       - name: Run NPM tests
-        run: npm test
+        run: |
+          vp run run:test-esm
+          vp run run:test-cjs
 
       - name: Check examples
         if: matrix.crypto_arg_required == false
         run: |
-          npm run examples
-          npm run examples:facade
+          vp run run:examples
+          vp run run:examples-facade
   analyze:
     name: Analyze CodeQL
     runs-on: ubuntu-latest

@@ -8,5 +8,6 @@ export * from './dleq.js'
 export * from './oprf.js'
 export * from './client.js'
 export * from './server.js'
+/* oxlint-disable typescript/consistent-type-exports -- `export type *` would need TypeScript 5 or later. */
 export * from './keys.js'
 export * from './cryptoTypes.js'
